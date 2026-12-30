@@ -109,6 +109,8 @@ churnvalue-ml/
 ├── tests/
 │   ├── test_pipeline.py            # Data, preprocessing & inference tests
 │   └── test_api.py                 # FastAPI endpoint integration tests
+├── .streamlit/config.toml          # Streamlit dark theme & server config
+├── streamlit_app.py                # Streamlit Community Cloud web app
 ├── Dockerfile
 ├── LICENSE
 ├── pyproject.toml
@@ -148,7 +150,18 @@ PYTHONPATH=src python -m churnvalue.predict \
   --contract-type "Month-to-month"
 ```
 
-### 4. Launch the interactive Web UI & REST API
+### 4. Launch the Streamlit Dashboard (Local or Streamlit Cloud)
+
+```bash
+streamlit run streamlit_app.py
+```
+
+Or deploy free on **Streamlit Community Cloud** (`https://share.streamlit.io`):
+- **Repository:** `swamivaibh/churnvalue-ml`
+- **Branch:** `main`
+- **Main file path:** `streamlit_app.py`
+
+### 5. Launch the interactive FastAPI Web UI & REST API
 
 ```bash
 PYTHONPATH=src uvicorn churnvalue.api:app --reload
@@ -181,13 +194,13 @@ curl -X POST http://127.0.0.1:8000/predict \
   }'
 ```
 
-### 5. Run tests
+### 6. Run tests
 
 ```bash
 pytest
 ```
 
-### 6. Run with Docker
+### 7. Run with Docker
 
 ```bash
 docker build -t churnvalue-ml .
