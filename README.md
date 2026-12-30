@@ -1,10 +1,13 @@
 # ChurnValue ML
 
+[![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://swamivaibh-churnvalue-ml-streamlit-app-zwkwzc.streamlit.app)
 [![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![scikit-learn](https://img.shields.io/badge/scikit--learn-1.10-F7931E?logo=scikitlearn&logoColor=white)](https://scikit-learn.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.170-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![CI](https://img.shields.io/badge/CI-GitHub%20Actions-2088FF?logo=githubactions&logoColor=white)](.github/workflows/ci.yml)
+
+**Live Demo:** [swamivaibh-churnvalue-ml-streamlit-app-zwkwzc.streamlit.app](https://swamivaibh-churnvalue-ml-streamlit-app-zwkwzc.streamlit.app)
 
 An end-to-end **dual-task Machine Learning project** combining **Regression** and **Classification** in one production-structured repository:
 
@@ -152,11 +155,13 @@ PYTHONPATH=src python -m churnvalue.predict \
 
 ### 4. Launch the Streamlit Dashboard (Local or Streamlit Cloud)
 
+**Live App:** https://swamivaibh-churnvalue-ml-streamlit-app-zwkwzc.streamlit.app
+
 ```bash
 streamlit run streamlit_app.py
 ```
 
-Or deploy free on **Streamlit Community Cloud** (`https://share.streamlit.io`):
+Or deploy your own copy on **Streamlit Community Cloud** (`https://share.streamlit.io`):
 - **Repository:** `swamivaibh/churnvalue-ml`
 - **Branch:** `main`
 - **Main file path:** `streamlit_app.py`
