@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChurnValue ML — Dual-Task Prediction Studio</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #172554 0%, var(--bg) 45%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 32px 20px;
+    }
+    .container { max-width: 1120px; margin: 0 auto; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .brand h1 { font-size: 1.65rem; font-weight: 700; letter-spacing: -0.02em; }
+    .brand p { color: var(--muted); font-size: 0.92rem; margin-top: 4px; }
+    .badge-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      font-size: 0.78rem;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(30, 41, 59, 0.75);
+      color: #cbd5e1;
+      text-decoration: none;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: rgba(17, 24, 39, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+    }
+    .card h2 { font-size: 1.05rem; margin-bottom: 16px; color: #e2e8f0; }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 13px;
+    }
+    @media (max-width: 560px) { .form-grid { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 5px; }
+    input, select {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 11px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--primary); }
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+    button:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: white; flex: 1; min-width: 160px; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-ghost { background: var(--surface-2); color: #cbd5e1; border: 1px solid var(--border); }
+    .kpi {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 16px;
+      margin-bottom: 13px;
+    }
+    .kpi-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .kpi-value { font-size: 1.9rem; font-weight: 700; margin-top: 6px; letter-spacing: -0.02em; }
+    .kpi-sub { font-size: 0.85rem; color: #cbd5e1; margin-top: 4px; }
+    .bar-bg {
+      height: 10px;
+      border-radius: 999px;
+      background: #0f172a;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+    .bar-fill { height: 100%; width: 0%; border-radius: 999px; transition: width 0.35s ease; }
+    .tier-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-left: 8px;
+    }
+    .tier-Low { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+    .tier-Medium { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+    .tier-High { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+    .action-box {
+      border-left: 3px solid var(--primary);
+      background: rgba(59, 130, 246, 0.1);
+      padding: 12px 14px;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.88rem;
+      color: #dbeafe;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>ChurnValue ML Studio</h1>
+        <p>Dual-task inference: Customer Lifetime Value (Regression) &amp; Churn Risk (Classification)</p>
+      </div>
+      <div class="badge-row">
+        <a class="pill" href="/docs" target="_blank">OpenAPI Docs ↗</a>
+        <a class="pill" href="/model-info" target="_blank">Model Metrics JSON</a>
+      </div>
+    </header>
+
+    <div class="grid">
+      <div class="card">
+        <h2>Customer Profile</h2>
+        <form id="predict-form">
+          <div class="form-grid">
+            <div><label>Age</label><input type="number" name="age" value="38" min="18" max="100" required /></div>
+            <div><label>Tenure (Months)</label><input type="number" name="tenure_months" value="10" min="1" max="120" required /></div>
+            <div><label>Monthly Charges (USD)</label><input type="number" step="0.5" name="monthly_charges" value="79.5" min="5" max="500" required /></div>
+            <div><label>Avg Monthly Usage (Hrs)</label><input type="number" step="0.5" name="avg_monthly_usage_hrs" value="24" min="0" max="300" /></div>
+            <div><label>Support Tickets (6m)</label><input type="number" name="support_tickets_6m" value="3" min="0" max="50" required /></div>
+            <div><label>Late Payments (12m)</label><input type="number" name="late_payments_12m" value="1" min="0" max="24" required /></div>
+            <div><label>Number of Products</label><input type="number" name="num_products" value="2" min="1" max="10" required /></div>
+            <div><label>Satisfaction Score (1–5)</label><input type="number" step="0.1" name="satisfaction_score" value="2.6" min="1" max="5" /></div>
+            <div><label>Days Since Last Login</label><input type="number" name="days_since_last_login" value="18" min="0" max="365" required /></div>
+            <div>
+              <label>Contract Type</label>
+              <select name="contract_type">
+                <option>Month-to-month</option>
+                <option>One year</option>
+                <option>Two year</option>
+              </select>
+            </div>
+            <div>
+              <label>Payment Method</label>
+              <select name="payment_method">
+                <option>Electronic check</option>
+                <option>Credit card</option>
+                <option>Bank transfer</option>
+                <option>Mailed check</option>
+              </select>
+            </div>
+            <div>
+              <label>Plan Tier</label>
+              <select name="plan_tier">
+                <option>Basic</option>
+                <option selected>Standard</option>
+                <option>Pro</option>
+                <option>Enterprise</option>
+              </select>
+            </div>
+            <div>
+              <label>Region</label>
+              <select name="region">
+                <option>North</option>
+                <option>South</option>
+                <option selected>East</option>
+                <option>West</option>
+              </select>
+            </div>
+            <div>
+              <label>Tech Support</label>
+              <select name="tech_support">
+                <option selected>No</option>
+                <option>Yes</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button type="submit" class="btn-primary">Run Dual Prediction</button>
+            <button type="button" class="btn-ghost" onclick="loadPreset('high')">Preset: At-Risk</button>
+            <button type="button" class="btn-ghost" onclick="loadPreset('loyal')">Preset: Loyal VIP</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Predictions</h2>
+        <div class="kpi">
+          <div class="kpi-label">Regression — Lifetime Value (CLV)</div>
+          <div class="kpi-value" id="clv-value">—</div>
+          <div class="kpi-sub">Segment: <strong id="clv-segment">—</strong></div>
+        </div>
+
+        <div class="kpi">
+          <div class="kpi-label">Classification — Churn Probability</div>
+          <div class="kpi-value">
+            <span id="churn-prob">—</span>
+            <span id="risk-badge" class="tier-badge"></span>
+          </div>
+          <div class="bar-bg"><div id="prob-bar" class="bar-fill"></div></div>
+          <div class="kpi-sub" style="margin-top:8px;">
+            Decision: <strong id="churn-label">—</strong>
+            (threshold <span id="threshold-val">0.50</span>)
+          </div>
+        </div>
+
+        <div class="kpi">
+          <div class="kpi-label">Expected Revenue at Risk</div>
+          <div class="kpi-value" id="rar-value" style="font-size:1.45rem;">—</div>
+          <div class="kpi-sub">CLV × P(Churn)</div>
+        </div>
+
+        <div class="action-box" id="action-text">
+          Submit a customer profile to generate CLV and churn predictions.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById("predict-form");
+
+    function loadPreset(type) {
+      const presets = {
+        high: {
+          age: 42, tenure_months: 4, monthly_charges: 102, avg_monthly_usage_hrs: 11,
+          support_tickets_6m: 6, late_payments_12m: 3, num_products: 1,
+          satisfaction_score: 1.8, days_since_last_login: 34,
+          contract_type: "Month-to-month", payment_method: "Electronic check",
+          plan_tier: "Pro", region: "South", tech_support: "No"
+        },
+        loyal: {
+          age: 36, tenure_months: 54, monthly_charges: 178, avg_monthly_usage_hrs: 74,
+          support_tickets_6m: 1, late_payments_12m: 0, num_products: 5,
+          satisfaction_score: 4.7, days_since_last_login: 2,
+          contract_type: "Two year", payment_method: "Credit card",
+          plan_tier: "Enterprise", region: "East", tech_support: "Yes"
+        }
+      };
+      const data = presets[type];
+      Object.entries(data).forEach(([k, v]) => {
+        if (form.elements[k]) form.elements[k].value = v;
+      });
+      runPredict();
+    }
+
+    async function runPredict() {
+      const fd = new FormData(form);
+      const numericInt = ["age","tenure_months","support_tickets_6m","late_payments_12m","num_products","days_since_last_login"];
+      const numericFloat = ["monthly_charges","avg_monthly_usage_hrs","satisfaction_score"];
+      const payload = {};
+      for (const [k, v] of fd.entries()) {
+        if (numericInt.includes(k)) payload[k] = parseInt(v, 10);
+        else if (numericFloat.includes(k)) payload[k] = v === "" ? null : parseFloat(v);
+        else payload[k] = v;
+      }
+
+      const res = await fetch("/predict", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) {
+        document.getElementById("action-text").textContent = "Prediction error: " + res.statusText;
+        return;
+      }
+      const data = await res.json();
+      const fmtUsd = (n) => "$" + Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+      document.getElementById("clv-value").textContent = fmtUsd(data.regression.predicted_clv_usd);
+      document.getElementById("clv-segment").textContent = data.regression.value_segment;
+
+      const pct = (data.classification.churn_probability * 100).toFixed(1) + "%";
+      document.getElementById("churn-prob").textContent = pct;
+      const tier = data.classification.risk_tier;
+      const badge = document.getElementById("risk-badge");
+      badge.textContent = tier + " Risk";
+      badge.className = "tier-badge tier-" + tier;
+
+      const bar = document.getElementById("prob-bar");
+      bar.style.width = (data.classification.churn_probability * 100) + "%";
+      bar.style.background = tier === "High" ? "#ef4444" : (tier === "Medium" ? "#f59e0b" : "#10b981");
+
+      document.getElementById("churn-label").textContent = data.classification.label;
+      document.getElementById("threshold-val").textContent = data.classification.decision_threshold.toFixed(2);
+      document.getElementById("rar-value").textContent = fmtUsd(data.revenue_at_risk_usd);
+      document.getElementById("action-text").textContent = data.recommended_action;
+    }
+
+    form.addEventListener("submit", (e) => { e.preventDefault(); runPredict(); });
+    runPredict();
+  </script>
+</body>
+</html>
